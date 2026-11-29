@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuthenglangso GB Digital NOC System</title>
+<style>
+:root{--navy:#17365d;--blue:#245b91;--bg:#f3f6fa;--line:#d8e0e9}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172333}
+header{background:var(--navy);color:#fff;padding:22px 16px;text-align:center}header h1{font-size:22px;margin:0 0 7px}header p{margin:0;font-size:13px}
+main{max-width:920px;margin:20px auto;padding:0 14px}.notice{background:#fff7df;border:1px solid #eed58a;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #00000008}h2{font-size:18px;margin:0 0 15px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #bac7d5;border-radius:6px;font:inherit;background:#fff}textarea{min-height:76px;resize:vertical}
+.full{grid-column:1/-1}.section-title{font-weight:bold;color:var(--navy);margin:5px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+button{border:0;border-radius:6px;padding:11px 16px;font-weight:bold;cursor:pointer;background:var(--blue);color:white;margin:5px 5px 0 0}button.secondary{background:#e7edf4;color:#17365d}
+.small{font-size:12px;color:#5d6b7a;line-height:1.5}.actions{margin-top:14px}
+#certificate{display:none;background:#fff;border:2px solid #17365d;padding:26px;margin:18px 0;line-height:1.6}
+#certificate h2{text-align:center;font-size:21px;text-transform:uppercase}#certificate .sub{text-align:center;margin-bottom:22px}
+.cert-line{margin:9px 0}.cert-data{white-space:pre-line}.cert-footer{display:flex;justify-content:space-between;gap:25px;margin-top:55px}
+#recordArea{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{background:#edf2f7}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.cert-footer{flex-direction:column}}
+@media print{body{background:#fff}header,main>.notice,main>.card,.no-print{display:none!important}main{margin:0;padding:0}#certificate{display:block!important;border:2px solid #17365d;box-shadow:none;margin:0;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Nuthenglangso GB Digital NOC System</h1><p>Digital preparation and record-keeping prototype</p></header>
+<main>
+<div class="notice"><strong>Important:</strong> This is a prototype for preparing drafts and keeping local test records. It is not a government portal and does not issue government certificates or grant rights. Do not enter real applicants' sensitive information or use official signatures/stamps until a secure system is implemented and the competent authority confirms the permitted process.</div>
+
+<section class="card no-print">
+<h2>Prepare a GB NOC / recommendation draft</h2>
+<div class="grid">
+<div class="field full"><label for="nocType">Select NOC / recommendation type</label><select id="nocType"></select></div>
+<div id="commonFields" class="grid full"></div>
+<div class="full">
+<div class="section-title" id="specificTitle">Selected application details</div>
+<div id="specificFields" class="grid"></div>
+</div>
+<div class="full">
+<div class="section-title">Additional information (if needed)</div>
+<div class="grid">
+<div class="field"><label for="referenceNo">Application / reference number</label><input id="referenceNo" placeholder="Optional"></div>
+<div class="field"><label for="submissionOffice">Office / authority where it will be submitted</label><input id="submissionOffice" placeholder="Office name"></div>
+<div class="field full"><label for="extraNotes">Other details / verification notes</label><textarea id="extraNotes" placeholder="Other relevant information"></textarea></div>
+</div></div>
+</div>
+<div class="actions"><button type="button" onclick="previewDraft()">Preview draft</button><button type="button" class="secondary" onclick="resetForm()">Clear form</button></div>
+<p class="small">All 40+ options have their own set of application-specific fields in addition to the common applicant details. Fields are prompts only; enter information only when relevant and verified.</p>
+</section>
+
+<section id="certificate">
+<h2 id="certHeading">No Objection Certificate / Recommendation</h2>
+<div class="sub">Village: Nuthenglangso | District: Dima Hasao | State: Assam</div>
+<div class="cert-line"><strong>Draft reference:</strong> <span id="certRef"></span></div>
+<div class="cert-line"><strong>Date prepared:</strong> <span id="certDate"></span></div>
+<div class="cert-line"><strong>Application type:</strong> <span id="certType"></span></div>
+<div class="cert-line cert-data" id="certCommon"></div>
+<div class="cert-line cert-data" id="certSpecific"></div>
+<div class="cert-line cert-data" id="certExtra"></div>
+<div class="cert-footer"><div>Applicant / concerned person<br><br>____________________________</div><div>Gaon Burah<br><br>____________________________<br><em>Signature only through authorised process</em></div></div>
+<p class="small"><strong>DRAFT ONLY.</strong> This document is not valid for official use unless reviewed and issued through the process authorised by the competent authority.</p>
+</section>
+<div class="actions no-print" id="printActions" style="display:none"><button onclick="window.print()">Print / Save as PDF</button></div>
+
+<section class="card no-print">
+<h2>Local draft history</h2>
+<p class="small">Demo history is stored only in this browser on this device. It is not a secure database, is not backed up, and may be lost if browser data is cleared. Do not store real personal data here.</p>
+<button class="secondary" onclick="showRecords()">Refresh history</button><button class="secondary" onclick="clearRecords()">Clear history</button>
+<div id="recordArea" style="margin-top:12px"></div>
+</section>
+</main>
+<script>
+const definitions = {
+"General NOC":[["Reason for NOC","textarea"],["Person / organisation concerned","text"],["Relevant details","textarea"]],
+"Income Certificate application":[["Name of income earner","text"],["Occupation / designation","text"],["Employment / work place","text"],["Approximate monthly income (₹)","number"],["Approximate annual income (₹)","number"],["Other household income (₹)","number"],["Main source of income","text"],["Income verification notes","textarea"]],
+"Caste Certificate application":[["Community / caste / tribe stated by applicant","text"],["Applicant's sub-community (if applicable)","text"],["Father's full name","text"],["Mother's full name","text"],["Parent's community details (if relevant)","textarea"],["Family / lineage details for verification","textarea"]],
+"Death Certificate application":[["Name of deceased person","text"],["Date of death","date"],["Place of death","text"],["Cause of death (only if required by authority)","text"],["Applicant's relationship to deceased","text"],["Deceased person's last usual address","textarea"],["Burial / cremation place (if relevant)","text"]],
+"Land-related matter":[["Nature of land request","select:New patta|Patta information|Land record correction|Other"],["Land location / village / mouza","text"],["Dag number","text"],["Existing patta number","text"],["Land area and unit","text"],["Land class (if known)","text"],["Possession since / duration","text"],["Boundary on North","text"],["Boundary on South","text"],["Boundary on East","text"],["Boundary on West","text"],["Land details / remarks","textarea"]],
+"Address proof / residence NOC":[["Full present address","textarea"],["Residing in village since","text"],["House number / locality","text"],["Type of residence","text"],["Whether applicant ordinarily resides here","select:Yes|No|To be verified"],["Purpose for address proof","text"]],
+"Permanent Residence Certificate (PRC) application":[["Applicant's date / year of settling in Assam","text"],["Residence period claimed","text"],["Present full address","textarea"],["Previous address (if any)","textarea"],["Parent / family residence details","textarea"],["Supporting residence records checked","textarea"]],
+"Birth Certificate application":[["Name of child / person","text"],["Date of birth","date"],["Place of birth","text"],["Father's name","text"],["Mother's name","text"],["Birth attended by / institution (if known)","text"],["Reason for delayed registration (if applicable)","textarea"]],
+"Marriage Certificate application":[["Name of spouse 1","text"],["Name of spouse 2","text"],["Date of marriage","date"],["Place of marriage","text"],["Marriage ceremony / customary details","textarea"],["Witness names (if relevant)","textarea"]],
+"Family Member / Legal Heir Certificate":[["Name of deceased / concerned person","text"],["Date of death (if applicable)","date"],["Relationship of applicant","text"],["Names and relationships of all family members / heirs","textarea"],["Family residence address","textarea"],["Any dispute or objection reported","textarea"]],
+"Surviving Member Certificate":[["Name of deceased person","text"],["Date of death","date"],["Names of surviving family members","textarea"],["Relationship of each surviving member","textarea"],["Applicant's relationship","text"],["Family details verified / source","textarea"]],
+"Dependency Certificate":[["Name of person on whom dependent","text"],["Relationship to applicant","text"],["Occupation / status of supporting person","text"],["Applicant's dependency circumstances","textarea"],["Approximate support / income details","text"]],
+"Identity / Residence Verification":[["Identity document type and last few characters only","text"],["Address being verified","textarea"],["Purpose of verification","text"],["How identity / residence was checked","textarea"]],
+"Nationality / Citizenship-related supporting NOC":[["Applicant's stated nationality","text"],["Date / place of birth (if relevant)","text"],["Parent details supplied","textarea"],["Residence history supplied","textarea"],["Documents presented for referral (do not upload here)","textarea"]],
+"Passport application address verification":[["Applicant's full address","textarea"],["Period residing at address","text"],["Previous address","textarea"],["Family member contact / relation (optional)","text"],["Address verification observations","textarea"]],
+"Police verification supporting NOC":[["Purpose of police verification","text"],["Address for verification","textarea"],["Period residing at address","text"],["Verification observations / facts only","textarea"]],
+"Character / Good Conduct recommendation":[["Period known to applicant","text"],["Capacity in which known","text"],["Purpose of character recommendation","text"],["Factual observations / remarks","textarea"]],
+"Employment / Job application NOC":[["Employer / department","text"],["Post / designation applied for","text"],["Advertisement / reference number","text"],["Current occupation / employer (if any)","text"],["Purpose / consent details","textarea"]],
+"Unemployment Certificate supporting NOC":[["Period applicant states they are unemployed","text"],["Last employment (if any)","text"],["Current occupation status","text"],["Applicant's declaration / verification notes","textarea"]],
+"Education / Scholarship application NOC":[["Student name / institution","text"],["School / college name","text"],["Course / class","text"],["Scholarship / scheme name","text"],["Academic year","text"],["Purpose / supporting details","textarea"]],
+"School / College admission residence NOC":[["Name of school / college","text"],["Class / course sought","text"],["Academic session","text"],["Student's relation to applicant (if guardian)","text"],["Residence details for admission","textarea"]],
+"Hostel admission NOC":[["Name of hostel / institution","text"],["Course / class","text"],["Academic session","text"],["Student's parent / guardian","text"],["Reason / purpose","textarea"]],
+"Bank account / KYC address NOC":[["Bank name and branch","text"],["Account holder name (do not enter account number)","text"],["Address to be verified","textarea"],["Purpose of KYC / address proof","text"]],
+"Loan application residence / occupation NOC":[["Bank / lending institution","text"],["Loan type / purpose","text"],["Applicant's occupation","text"],["Income source stated","text"],["Residence / business address","textarea"]],
+"Agriculture / Farmer verification NOC":[["Type of farming / crops","text"],["Agricultural land location","text"],["Area cultivated and unit","text"],["Land owned / leased / cultivated","select:Owned|Leased|Cultivated with permission|Other"],["Farming period","text"],["Irrigation / livestock details (if relevant)","textarea"]],
+"Agricultural land possession verification":[["Land location","text"],["Dag number / patta number (if known)","text"],["Area cultivated / possessed","text"],["Crop / use of land","text"],["Possession period","text"],["Boundary / neighbouring land details","textarea"]],
+"Water connection NOC":[["Water supply agency / scheme","text"],["Connection address","textarea"],["Applicant's relationship to premises","text"],["Proposed connection location","text"],["Any public access / pipeline concern","textarea"]],
+"Electricity connection NOC":[["Electricity connection applicant","text"],["Connection address","textarea"],["New connection / transfer / other","select:New connection|Transfer|Load change|Other"],["Premises ownership / occupancy status","text"],["Pole / line location details (if relevant)","textarea"]],
+"House construction NOC":[["Construction site address","textarea"],["Plot / land details and patta (if any)","text"],["Proposed construction type","text"],["Approximate building size","text"],["Road / neighbour access details","textarea"]],
+"House repair / renovation NOC":[["House location","textarea"],["Nature of repair / renovation","textarea"],["Approximate work period","text"],["Any effect on neighbour / public access","textarea"]],
+"Road access / pathway NOC":[["Pathway / road location","text"],["Approximate length and width","text"],["Land / plot owners affected","textarea"],["Existing access condition","textarea"],["Consent / objections reported","textarea"]],
+"Land boundary verification recommendation":[["Land location","text"],["Dag number","text"],["Patta number","text"],["Area","text"],["North boundary","text"],["South boundary","text"],["East boundary","text"],["West boundary","text"],["Dispute / objection details","textarea"]],
+"Land possession verification recommendation":[["Land location","text"],["Dag / patta number","text"],["Person claiming possession","text"],["Possession period claimed","text"],["Nature of use / cultivation","text"],["Objections / competing claims","textarea"]],
+"Land transfer / mutation supporting NOC":[["Land location","text"],["Dag number","text"],["Patta number","text"],["Name of current recorded pattadar (as stated)","text"],["Name of proposed transferee / successor","text"],["Reason for transfer / mutation","textarea"],["Relationship / supporting facts","text"]],
+"Permission for local event / gathering":[["Event name / purpose","text"],["Event date and time","text"],["Venue / location","text"],["Expected number of attendees","number"],["Organiser name and contact","text"],["Noise / traffic / safety arrangements","textarea"]],
+"Community hall / public facility use NOC":[["Facility requested","text"],["Purpose of use","text"],["Date and time period","text"],["Expected attendees","number"],["Responsible organiser","text"],["Clean-up / damage responsibility arrangements","textarea"]],
+"Small business / trade verification NOC":[["Business / trade name","text"],["Type of business","text"],["Business location","textarea"],["Business operating since","text"],["Approximate number of workers","number"],["Verification observations","textarea"]],
+"Shop / business address NOC":[["Shop / business name","text"],["Business address","textarea"],["Type of business","text"],["Occupancy / tenancy details","text"],["Period operating at address","text"]],
+"Self-employment / livelihood scheme NOC":[["Scheme name","text"],["Proposed self-employment activity","text"],["Business / work location","text"],["Applicant's experience / skills","textarea"],["Estimated project cost (₹)","number"],["Other relevant details","textarea"]],
+"Government scheme beneficiary verification":[["Scheme name","text"],["Applicant's stated eligibility category","text"],["Household / family details relevant to scheme","textarea"],["Residence / occupation facts","textarea"],["Verification observations and source","textarea"]],
+"Disability certificate application supporting NOC":[["Purpose of supporting recommendation","text"],["Applicant's address","textarea"],["Applicant's own description of assistance required","textarea"],["Any supporting referral details (no medical records here)","textarea"]],
+"Old age pension application supporting NOC":[["Applicant's date of birth / age as stated","text"],["Spouse / family support details","textarea"],["Residence period","text"],["Pension scheme name","text"],["Other relevant facts","textarea"]],
+"Widow pension application supporting NOC":[["Name of deceased spouse","text"],["Date of spouse's death","date"],["Applicant's age / date of birth as stated","text"],["Dependent children / family details","textarea"],["Residence period","text"],["Pension scheme name","text"]],
+"Other NOC / recommendation":[["Exact purpose / title of request","text"],["Office / authority addressed","text"],["Facts to be confirmed","textarea"],["Additional supporting details","textarea"]]
+};
+
+const commonDefs=[
+["Applicant full name","applicant","text"],["Father / mother / guardian name","guardian","text"],
+["Applicant's date of birth (if required)","dob","date"],["Applicant's contact number (optional)","phone","tel"],
+["House / locality","house","text"],["Village","village","text"],["Post Office","post","text"],
+["Police Station","ps","text"],["Development Block","block","text"],["District","district","text"],["State","state","text"],
+["Purpose / addressed to","purpose","text"],["Applicant's relationship / status","relation","text"]
+];
+const typeSelect=document.getElementById('nocType');
+Object.keys(definitions).forEach(name=>{const o=document.createElement('option');o.textContent=name;typeSelect.appendChild(o)});
+function fieldHTML(label,type,id){
+ let el;
+ if(type.startsWith('select:')){const opts=type.slice(7).split('|');el='<select id="'+id+'"><option value="">Select</option>'+opts.map(x=>'<option>'+x+'</option>').join('')+'</select>'}
+ else if(type==='textarea')el='<textarea id="'+id+'" placeholder="Enter '+label.toLowerCase()+'"></textarea>';
+ else el='<input id="'+id+'" type="'+(type||'text')+'" placeholder="Enter '+label.toLowerCase()+'">';
+ return '<div class="field"><label for="'+id+'">'+label+'</label>'+el+'</div>';
+}
+function safeId(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')}
+function renderCommon(){
+ document.getElementById('commonFields').innerHTML=commonDefs.map(([label,id,type])=>fieldHTML(label,type,id)).join('');
+ document.getElementById('village').value='Nuthenglangso';
+ document.getElementById('district').value='Dima Hasao';
+ document.getElementById('state').value='Assam';
+}
+function renderSpecific(){
+ const type=typeSelect.value, defs=definitions[type]||[];
+ document.getElementById('specificTitle').textContent=type+' — specific information';
+ document.getElementById('specificFields').innerHTML=defs.map(([label,kind],i)=>fieldHTML(label,kind,'sp_'+i)).join('');
+}
+function getValue(id){const e=document.getElementById(id);return e?e.value.trim():''}
+function collectFields(container){
+ return [...container.querySelectorAll('input,select,textarea')].map(e=>({label:container.querySelector('label[for="'+e.id+'"]')?.textContent||e.id,value:e.value.trim()})).filter(x=>x.value);
+}
+function previewDraft(){
+ const required=['applicant','village','purpose'];
+ for(const id of required){if(!getValue(id)){alert('Please complete '+id+' first.');return}}
+ const now=new Date(),ref='DRAFT-'+now.getFullYear()+'-'+String(now.getTime()).slice(-6);
+ const common=collectFields(document.getElementById('commonFields'));
+ const specific=collectFields(document.getElementById('specificFields'));
+ const extra=[['Application / reference number',getValue('referenceNo')],['Office / authority',getValue('submissionOffice')],['Other details / verification notes',getValue('extraNotes')]].filter(x=>x[1]);
+ document.getElementById('certRef').textContent=ref;
+ document.getElementById('certDate').textContent=now.toLocaleDateString();
+ document.getElementById('certType').textContent=typeSelect.value;
+ document.getElementById('certHeading').textContent=typeSelect.value+' — GB NOC / Recommendation Draft';
+ document.getElementById('certCommon').textContent='Applicant details:\n'+common.map(x=>x.label+': '+x.value).join('\n');
+ document.getElementById('certSpecific').textContent='Application-specific details:\n'+(specific.length?specific.map(x=>x.label+': '+x.value).join('\n'):'No additional details entered.');
+ document.getElementById('certExtra').textContent=extra.length?'Additional information:\n'+extra.map(x=>x[0]+': '+x[1]).join('\n'):'';
+ document.getElementById('certificate').style.display='block';
+ document.getElementById('printActions').style.display='block';
+ const hist=JSON.parse(localStorage.getItem('gbNocDraftHistory')||'[]');
+ hist.unshift({ref,type:typeSelect.value,applicant:getValue('applicant'),date:now.toLocaleDateString()});
+ localStorage.setItem('gbNocDraftHistory',JSON.stringify(hist.slice(0,50)));
+ showRecords();document.getElementById('certificate').scrollIntoView({behavior:'smooth'});
+}
+function showRecords(){
+ const hist=JSON.parse(localStorage.getItem('gbNocDraftHistory')||'[]');
+ if(!hist.length){document.getElementById('recordArea').innerHTML='<p class="small">No draft records yet.</p>';return}
+ document.getElementById('recordArea').innerHTML='<table><tr><th>Reference</th><th>Type</th><th>Applicant</th><th>Date</th></tr>'+hist.map(x=>'<tr><td>'+escapeHtml(x.ref)+'</td><td>'+escapeHtml(x.type)+'</td><td>'+escapeHtml(x.applicant)+'</td><td>'+escapeHtml(x.date)+'</td></tr>').join('')+'</table>';
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function clearRecords(){if(confirm('Clear all local draft history from this browser?')){localStorage.removeItem('gbNocDraftHistory');showRecords()}}
+function resetForm(){renderCommon();document.getElementById('referenceNo').value='';document.getElementById('submissionOffice').value='';document.getElementById('extraNotes').value='';renderSpecific();document.getElementById('certificate').style.display='none';document.getElementById('printActions').style.display='none'}
+typeSelect.addEventListener('change',renderSpecific);
+renderCommon();renderSpecific();showRecords();
+</script>
+</body>
+</html>
