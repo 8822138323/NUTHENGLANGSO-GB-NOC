@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuthenglangso GB NOC Draft & Document Desk</title>
+<style>
+:root{--navy:#164d73;--pale:#eef4f8;--line:#c8d3dc;--red:#a12626}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#1d2935;font:16px Arial,sans-serif}
+header{background:var(--navy);color:white;padding:20px;text-align:center}header h1{margin:0 0 5px;font-size:22px}
+main{max-width:1000px;margin:18px auto;padding:0 12px}.warning{background:#fff2d5;border:1px solid #e1c36e;border-radius:9px;padding:13px;margin-bottom:15px;font-size:13px}
+.card{background:white;border-radius:11px;padding:17px;margin-bottom:15px;box-shadow:0 2px 9px #172c3b12}
+h2{color:var(--navy);font-size:20px;margin:0 0 12px}h3{color:var(--navy);font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:18px 0 8px}
+label{display:block;font-weight:bold;margin:11px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #aebbc6;border-radius:7px;font:16px Arial;background:white}textarea{min-height:80px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}button{padding:11px 15px;border:0;border-radius:7px;font-weight:bold;font-size:15px;margin:10px 7px 0 0;cursor:pointer}.primary{background:#17618f;color:white}.secondary{background:#e5edf3;color:#18394f}.danger{background:#f7e6e6;color:#8d2222}
+.note{font-size:12px;color:#526575}.hidden{display:none!important}#camera{width:100%;max-width:480px;background:#111;border-radius:8px;margin-top:10px}#qrbox img{max-width:200px}#paper{background:white;border:1px solid #aaa;padding:26px;max-width:800px;margin:10px auto;color:#111}
+#paper h2,#paper h3{text-align:center;color:#111;border:0}#paper .draft{text-align:center;border:2px solid var(--red);color:var(--red);font-weight:bold;padding:7px}
+#paper table{width:100%;border-collapse:collapse;margin:14px 0}#paper td{border:1px solid #888;padding:8px;vertical-align:top}#paper .sign{display:flex;justify-content:space-between;gap:20px;margin-top:55px}#paper .sign div{width:45%;border-top:1px solid #333;text-align:center;padding-top:7px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:13px}#paper{padding:14px}}
+@media print{body{background:white}header,main>.warning,#builder,#tools,#previewActions,.no-print{display:none!important}main{margin:0;padding:0}#preview{display:block!important}#paper{border:0;margin:0;padding:10mm;max-width:none}}
+</style>
+<!-- QR generation library loads from a public CDN; internet is required for QR generation. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<header><h1>Nuthenglangso GB Digital NOC System</h1><div>45 application types • Draft preparation • Document upload • QR reference</div></header>
+<main>
+<div class="warning"><b>Important legal and privacy notice:</b> This is a draft-preparation prototype, not a government portal or an authorised certificate issuer. It does not verify identity, land records or eligibility, and it does not create a legally valid digital signature. Do not use a government seal/logo or claim official validity without written authority. Until approval and secure backend setup, every output is marked DRAFT. Avoid entering Aadhaar, bank account numbers, or unnecessary sensitive information. Uploaded files stay in this browser session and are not securely stored or sent to an office.</div>
+<section class="card" id="builder">
+<h2>1. Choose application type</h2>
+<label for="type">NOC / recommendation type *</label><select id="type"><option value="">-- Choose one of 45 types --</option></select>
+<p id="typeHelp" class="note">Selecting a type loads relevant fields.</p>
+<div id="specificFields" class="grid"></div>
+<h3>2. Applicant details</h3>
+<div class="grid">
+<div><label>Applicant full name *</label><input id="name"></div>
+<div><label>Father's / mother's / spouse's name</label><input id="relationName"></div>
+<div><label>Applicant relationship to concerned person</label><input id="relationship" placeholder="Self, son, daughter, wife, husband, dependent, etc."></div>
+<div><label>Village *</label><input id="village" value="Nuthenglangso"></div>
+<div><label>Post office</label><input id="post"></div><div><label>Police station</label><input id="ps"></div>
+<div><label>District</label><input id="district" value="Dima Hasao"></div><div><label>Date *</label><input id="date" type="date"></div>
+<div><label>Office / authority to submit to</label><input id="authority"></div><div><label>Application reference (optional)</label><input id="ref"></div>
+</div>
+<label>Purpose / reason *</label><textarea id="purpose"></textarea>
+<label>Additional notes (optional)</label><textarea id="notes"></textarea>
+<button class="primary" id="make">Prepare draft preview</button><button class="secondary" id="reset">Clear form</button>
+</section>
+
+<section class="card" id="tools">
+<h2>3. Supporting document upload / camera</h2>
+<p class="note">Choose a photo or PDF from your phone. Camera access depends on browser permission and generally requires HTTPS or localhost.</p>
+<label for="docs">Select document images or PDF</label><input id="docs" type="file" accept="image/*,application/pdf" multiple>
+<div id="fileNames" class="note"></div>
+<button class="secondary" id="startCam">Open camera</button><button class="secondary" id="snap">Capture photo</button><button class="danger" id="stopCam">Stop camera</button><br>
+<video id="camera" autoplay playsinline class="hidden"></video><canvas id="capture" class="hidden"></canvas>
+<div id="cameraMsg" class="note" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>4. QR scanner</h2>
+<p class="note">This prototype's QR scanner can read a QR payload when the scanning library is available. A scanned QR does not prove authenticity. Online status verification needs a secure server/database.</p>
+<label for="qrImage">Scan QR from an image</label><input type="file" id="qrImage" accept="image/*">
+<div id="scanResult" class="note" aria-live="polite"></div>
+<p class="note">Live camera QR scanning and public online verification will be enabled after backend and HTTPS deployment.</p>
+</section>
+
+<section id="preview" class="hidden">
+<div id="paper"></div>
+<div id="previewActions" class="no-print" style="text-align:center">
+<button class="primary" onclick="window.print()">Print / Save PDF</button><button class="secondary" id="back">Back to edit</button>
+</div>
+</section>
+<p class="note" style="text-align:center;padding:12px">Prototype only • No secure database, user login, online certificate register, or official signing is included.</p>
+</main>
+<script>
+const records=[
+["Residence NOC / recommendation","Current address; how long applicant has lived there; residence proof stated"],
+["Permanent residence recommendation","Residence history; previous address; supporting proof"],
+["Income certificate recommendation","Income earner; occupation; income source; estimated annual income; applicant relationship"],
+["Caste certificate recommendation","Community claimed; family/community particulars; supporting records"],
+["Scheduled Tribe certificate recommendation","Tribe/community claimed; family particulars; supporting records"],
+["Death certificate application recommendation","Deceased person's name; date and place of death; applicant relationship"],
+["Birth certificate application recommendation","Child's name; date and place of birth; parent/guardian details"],
+["Marriage certificate recommendation","Names of spouses; date and place of marriage"],
+["Legal heir certificate recommendation","Deceased person's name; date of death; names and relationships of claimed heirs"],
+["Family member certificate recommendation","Family head; family members and their relationships"],
+["Electricity connection NOC","Premises location; applicant's relationship to premises; connection purpose"],
+["Water connection NOC","Premises location; applicant's relationship to premises; connection purpose"],
+["Road access NOC","Road/land location; access route; affected land details"],
+["House construction NOC","Plot location; land record details as stated; proposed construction"],
+["House repair NOC","House location; nature and scope of repair"],
+["Land possession recommendation","Plot location; possession period claimed; land record reference"],
+["Land boundary verification recommendation","Plot description; adjoining boundaries; proposed verification date"],
+["Land use recommendation","Plot description; present and proposed land use"],
+["Land holding particulars recommendation","Patta/dag particulars and area as stated by applicant"],
+["Agricultural activity recommendation","Crop/activity; land area; season"],
+["Farmer identity recommendation","Farming activity; land ownership/lease particulars"],
+["Small business recommendation","Business name; activity; business location"],
+["Trade licence recommendation","Business activity; proposed premises; owner/occupier relationship"],
+["Self-employment recommendation","Work/activity; experience; work location"],
+["Unemployment status recommendation","Education; current work status as declared"],
+["Character / good conduct recommendation","Period known; purpose of recommendation"],
+["Identity / name verification recommendation","Name variation/details; records presented for checking"],
+["Date of birth verification recommendation","Date of birth claimed; records presented"],
+["School admission recommendation","Student name; class; school"],
+["School transfer recommendation","Student name; previous school; destination school"],
+["Scholarship application recommendation","Student name; institution; scholarship purpose"],
+["Educational assistance recommendation","Student name; course; assistance sought"],
+["Bank account opening recommendation","Bank and branch; purpose only—never enter account number"],
+["Bank loan / subsidy recommendation","Scheme/purpose; occupation; declared particulars"],
+["PMAY housing scheme recommendation","Household particulars; present housing condition; location"],
+["Government scheme beneficiary recommendation","Scheme name; eligibility particulars declared"],
+["Job application / employment recommendation","Post; department/employer; qualifications declared"],
+["Police verification recommendation","Purpose; address to be checked"],
+["Passport address recommendation","Current address; period of residence"],
+["Pension application recommendation","Pension type; relevant service/family particulars"],
+["Disability assistance application recommendation","Assistance sought; do not enter diagnosis or detailed medical records"],
+["Widow assistance application recommendation","Scheme; applicant's declared particulars"],
+["Old age assistance application recommendation","Age as declared; assistance sought"],
+["Community hall / public event NOC","Event; venue; date; expected attendance"],
+["Sports / cultural event recommendation","Event; venue; dates; organiser"]
+];
+const type=document.getElementById('type'), sf=document.getElementById('specificFields');
+records.forEach((r,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+r[0];type.appendChild(o)});
+function field(label,id){let d=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.id='sp_'+id;i.placeholder=label;d.append(l,i);sf.append(d)}
+type.addEventListener('change',()=>{sf.innerHTML='';if(type.value===''){document.getElementById('typeHelp').textContent='Selecting a type loads relevant fields.';return}let r=records[+type.value];document.getElementById('typeHelp').textContent='Selected: '+r[0]+'. Complete the relevant particulars below.';r[1].split(';').forEach((s,i)=>field(s.trim(),'f'+i));field('Supporting document names (no ID numbers)','docs')});
+const $=id=>document.getElementById(id),v=id=>($(id)?.value||'').trim(),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('date').value=new Date().toISOString().slice(0,10);
+$('docs').addEventListener('change',()=>{$('fileNames').textContent=[...$('docs').files].map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join(' • ')});
+$('make').addEventListener('click',()=>{
+ if(type.value===''||!v('name')||!v('village')||!v('date')||!v('purpose')){alert('Select a type and complete applicant name, village, date and purpose.');return}
+ let rec='NGB-DRAFT-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-7);
+ let detail=[...sf.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map((x,i)=>`<tr><td><b>Additional detail ${i+1}</b></td><td>${esc(x)}</td></tr>`).join('');
+ let rows=[['Applicant',v('name')],["Father's / mother's / spouse's name",v('relationName')],['Relationship',v('relationship')],['Village',v('village')],['Post office',v('post')],['Police station',v('ps')],['District',v('district')],['Purpose',v('purpose')],['Additional notes',v('notes')]].filter(x=>x[1]).map(x=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('');
+ $('paper').innerHTML=`<div style="text-align:center"><b>VILLAGE / GAON BURAH OFFICE</b><br>${esc(v('village'))}, ${esc(v('district'))}, Assam</div><h2>GB NOC / RECOMMENDATION DRAFT</h2><p class="draft">DRAFT ONLY — NOT AN OFFICIALLY ISSUED CERTIFICATE</p><p><b>Type:</b> ${esc(records[+type.value][0])}<br><b>Draft reference:</b> ${rec}<br><b>Date:</b> ${esc(v('date'))}</p><p>To,<br>${esc(v('authority')||'The concerned authority')}</p><p><b>Subject:</b> ${esc(records[+type.value][0])}</p><p>This draft concerns the application of <b>${esc(v('name'))}</b>, resident of ${esc(v('village'))}, ${esc(v('district'))}.</p><table>${rows}${detail}</table><p>The information above is reproduced as provided by the applicant. It must be checked against relevant original records by the competent authorised person. This draft does not establish identity, eligibility, land title, or government approval.</p><div class="sign"><div>Applicant signature / thumb impression</div><div>Authorised officer's signature<br>(only after proper authority and verification)</div></div><p style="font-size:11px">No official seal or digital signature is applied by this prototype.</p><div id="qrbox" style="text-align:center;margin-top:18px"><b>Draft reference QR (not an authenticity check)</b><div id="qrcode" style="display:inline-block;margin:8px"></div><div style="font-size:10px">${rec}</div></div>`;
+ $('builder').classList.add('hidden');$('tools').classList.add('hidden');$('preview').classList.remove('hidden');window.scrollTo(0,0);
+ if(window.QRCode){new QRCode($('qrcode'),{text:rec,width:150,height:150});}else{$('qrcode').textContent='QR library unavailable. Connect to internet and reload.'}
+});
+$('back').onclick=()=>{$('preview').classList.add('hidden');$('builder').classList.remove('hidden');$('tools').classList.remove('hidden');window.scrollTo(0,0)};
+$('reset').onclick=()=>{if(!confirm('Clear all form entries?'))return;document.querySelectorAll('#builder input,#builder textarea').forEach(x=>{if(x.id==='village')x.value='Nuthenglangso';else if(x.id==='district')x.value='Dima Hasao';else x.value=''});type.value='';sf.innerHTML='';$('date').value=new Date().toISOString().slice(0,10)};
+let stream=null;
+$('startCam').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('camera').srcObject=stream;$('camera').classList.remove('hidden');$('cameraMsg').textContent='Camera is open. Press Capture photo to save a still image.'}catch(e){$('cameraMsg').textContent='Camera unavailable: allow camera permission and open this page through HTTPS in Chrome.'}};
+$('stopCam').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('camera').classList.add('hidden');$('cameraMsg').textContent='Camera stopped.'};
+$('snap').onclick=()=>{if(!stream){$('cameraMsg').textContent='Open camera first.';return}let c=$('capture'),video=$('camera');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);c.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='document-scan.jpg';a.click();URL.revokeObjectURL(a.href)},'image/jpeg',.9)};
+$('qrImage').onchange=()=>{$('scanResult').textContent='Image selected. QR image decoding is not included in this first offline build. Use your phone camera QR reader, or add the online QR scanner module after HTTPS deployment.'};
+</script>
+</body></html>
